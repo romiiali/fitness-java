@@ -26,7 +26,7 @@ public class PlanManagementPanel extends JPanel {
         setLayout(new BorderLayout(10, 10));
         setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
-        // Table
+
         String[] columns = {"ID", "Name", "Months", "Price"};
         tableModel = new DefaultTableModel(columns, 0) {
             @Override
@@ -42,7 +42,7 @@ public class PlanManagementPanel extends JPanel {
         scrollPane.setBorder(BorderFactory.createTitledBorder("Membership Plans"));
         add(scrollPane, BorderLayout.CENTER);
 
-        // Form
+
         JPanel formPanel = new JPanel(new GridLayout(4, 2, 8, 8));
         formPanel.setBorder(BorderFactory.createTitledBorder("Add / Edit Plan"));
 

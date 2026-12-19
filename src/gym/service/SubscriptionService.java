@@ -7,7 +7,9 @@ import gym.model.MembershipPlan;
 import gym.model.Subscription;
 import gym.model.enums.SubscriptionStatus;
 
+
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -22,7 +24,6 @@ public class SubscriptionService {
         this.notificationService = new NotificationService();
     }
 
-    // ---------- Membership Plans ----------
 
     public MembershipPlan createPlan(String name, int durationMonths, double price) {
         if (name == null || name.trim().isEmpty()) {
@@ -79,7 +80,6 @@ public class SubscriptionService {
         return null;
     }
 
-    // ---------- Subscriptions ----------
 
     public Subscription assignSubscription(Member member, MembershipPlan plan) {
         if (member == null || plan == null) {
@@ -185,7 +185,6 @@ public class SubscriptionService {
         return memberSubs.get(memberSubs.size() - 1);
     }
 
-    // ---------- Member Lookup Helpers ----------
 
     public List<Member> getAllMembers() {
         return dataStore.getMembers();
@@ -201,4 +200,46 @@ public class SubscriptionService {
         }
         return null;
     }
+
+
+    public int sendExpiryReminders() {
+        LocalDate today = LocalDate.now();
+        LocalDate sevenDaysLater = today.plusDays(7);
+        List<Subscription> allSubs = dataStore.getSubscriptions();
+        int remindersSent = 0;
+        boolean changed = false;
+
+        for (int i = 0; i < allSubs.size(); i++) {
+            Subscription sub = allSubs.get(i);
+            if (sub.getStatus() != SubscriptionStatus.ACTIVE) {
+                continue;
+            }
+
+            LocalDate endDate = sub.getEndDate();
+            if (today.isAfter(endDate)) {
+                sub.markExpired();
+                changed = true;
+            } else if (!endDate.isAfter(sevenDaysLater)) {
+                Member member = findMemberById(sub.getMemberId());
+                if (member != null) {
+                    long daysLeft = ChronoUnit.DAYS.between(today, endDate);
+                    String message;
+                    if (daysLeft == 0) {
+                        message = "Reminder: Your subscription expires today (" + endDate + ").";
+                    } else {
+                        message = "Reminder: Your subscription expires in " + daysLeft + " day(s) on " + endDate + ".";
+                    }
+                    notificationService.send(member, message);
+                    remindersSent = remindersSent + 1;
+                    changed = true;
+                }
+            }
+        }
+
+        if (changed) {
+            dataStore.save();
+        }
+        return remindersSent;
+    }
+
 }

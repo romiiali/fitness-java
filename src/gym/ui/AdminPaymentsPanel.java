@@ -42,7 +42,6 @@ public class AdminPaymentsPanel extends JPanel {
         setLayout(new BorderLayout(10, 10));
         setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
-        // Top Panel: Member selection, status, and subscription actions
         JPanel topPanel = new JPanel(new GridLayout(3, 1, 5, 5));
 
         JPanel memberRow = new JPanel(new FlowLayout(FlowLayout.LEFT));
@@ -95,7 +94,6 @@ public class AdminPaymentsPanel extends JPanel {
 
         add(topPanel, BorderLayout.NORTH);
 
-        // Center Panel: Invoices table + Payments history table
         JPanel tablesPanel = new JPanel(new GridLayout(2, 1, 8, 8));
 
         String[] invoiceColumns = {"Invoice ID", "Sub ID", "Total", "Paid", "Balance", "Status", "Issue Date"};
@@ -125,7 +123,6 @@ public class AdminPaymentsPanel extends JPanel {
 
         add(tablesPanel, BorderLayout.CENTER);
 
-        // Bottom Panel: Record payment & print receipt
         JPanel bottomPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
         bottomPanel.setBorder(BorderFactory.createTitledBorder("Record Payment / Receipt"));
 
