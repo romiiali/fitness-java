@@ -1,0 +1,9 @@
+@startuml
+title Member state
+[*] --> Active : register() [valid data, no duplicate]
+Active --> Active : update() / assignTrainer()
+Active --> Inactive : deactivate()
+Inactive --> Active : reactivate()
+Inactive : cannot be assigned a trainer
+Inactive : hidden from trainer's assigned members
+@enduml
