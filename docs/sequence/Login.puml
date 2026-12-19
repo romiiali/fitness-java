@@ -1,0 +1,29 @@
+@startuml
+title Login
+actor User
+participant LoginFrame
+participant AuthService
+participant Validator
+participant PasswordHasher
+participant DataStore
+participant MainFrame
+
+User -> LoginFrame : type username and password, click "Login"
+LoginFrame -> AuthService : login(username, password)
+AuthService -> Validator : required(username, "Username")
+AuthService -> PasswordHasher : hash(password)
+PasswordHasher --> AuthService : SHA-256 hash
+AuthService -> DataStore : getUsers()
+DataStore --> AuthService : users
+AuthService -> AuthService : compare username and hash with each user
+alt empty username / wrong username or password / deactivated member
+  AuthService --> LoginFrame : IllegalArgumentException
+  LoginFrame --> User : red message, password field is cleared
+else correct login
+  AuthService --> LoginFrame : user
+  LoginFrame -> MainFrame : new MainFrame(user)
+  MainFrame -> MainFrame : person.getDashboardTabs()
+  note right : each role returns its own tabs
+  MainFrame --> User : main window with the tabs of this role
+end
+@enduml

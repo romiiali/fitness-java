@@ -3,7 +3,7 @@ package gym.model;
 import java.io.Serializable;
 import java.time.LocalDateTime;
 
-/** A message shown to a member. Owned by M (core); minimal version. */
+/** A message shown to a member. */
 public class Notification implements Serializable {
     private static final long serialVersionUID = 1L;
     private final String message;

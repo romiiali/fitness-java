@@ -41,6 +41,11 @@ public class Member extends Person {
     void removeWorkoutPlan(WorkoutPlan plan) { workoutPlans.remove(plan); }
     public void addNotification(Notification n) { notifications.add(n); }
 
+    @Override
+    public String[] getDashboardTabs() {
+        return new String[]{"My Profile", "Book Classes", "My Workout Plans", "My Payments", "Notifications"};
+    }
+
     public int getMemberId() { return memberId; }
     public LocalDate getJoinDate() { return joinDate; }
     public String getEmergencyContact() { return emergencyContact; }

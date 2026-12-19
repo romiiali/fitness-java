@@ -24,6 +24,9 @@ public abstract class Person implements Serializable {
         this.dateOfBirth = dateOfBirth;
     }
 
+    /** The names of the tabs this person sees after login. Each role returns its own list. */
+    public abstract String[] getDashboardTabs();
+
     public String getFullName() { return fullName; }
     public String getPhone() { return phone; }
     public String getEmail() { return email; }

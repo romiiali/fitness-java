@@ -1,0 +1,304 @@
+@startuml Final_Class_Diagram
+' Refined class diagram of the whole system. The members are taken from the compiled code.
+' Simple getters and constructors are left out. Fields that point to another class are drawn as lines.
+title Gym Management System - Refined Class Diagram
+hide circle
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor #FFFFFF
+  HeaderBackgroundColor #DAE8FC
+  BorderColor #555555
+}
+
+class Admin {
+  - roleLevel : int
+  + getDashboardTabs() : String[]
+}
+
+class Attendance {
+  - attendanceId : int
+  - date : LocalDate
+  - checkInTime : LocalTime
+  - checkOutTime : LocalTime
+  + recordCheckIn()
+  + recordCheckOut()
+  + isOpen() : boolean
+}
+
+class Booking {
+  - bookingId : int
+  - bookingDate : LocalDateTime
+  - status : BookingStatus
+  + confirm()
+  + cancel()
+  + isActive() : boolean
+}
+
+class Equipment {
+  - equipmentId : int
+  - name : String
+  - brand : String
+  - purchaseDate : LocalDate
+  - condition : EquipmentStatus
+  + logMaintenance(int, String)
+  + finishMaintenance(double)
+  + retire()
+}
+
+class Exercise {
+  - name : String
+  - targetMuscle : String
+  - sets : int
+  - reps : int
+  - restSeconds : int
+  + getDetails() : String
+}
+
+class GymClass {
+  - classId : int
+  - title : String
+  - description : String
+  - maxCapacity : int
+  - status : ClassStatus
+  - /availableSeats : int
+  + update(String, String, int)
+  + getConfirmedCount() : int
+  + getAvailableSeats() : int
+  + isFull() : boolean
+  + getWaitlist() : Booking[*]
+  + addBooking(Booking)
+  + updateFullStatus()
+  + isActive() : boolean
+  + cancel()
+  + complete()
+  + setRoom(Room)
+  + setTrainer(Trainer)
+  + setSchedule(Schedule)
+  + addSchedule(Schedule)
+}
+
+class Invoice {
+  - invoiceId : int
+  - memberId : int
+  - subscriptionId : int
+  - totalAmount : double
+  - issueDate : LocalDate
+  - status : InvoiceStatus
+  + addPayment(Payment)
+  + getTotalPaid() : double
+  + getBalance() : double
+  + updateStatus()
+}
+
+class MaintenanceRecord {
+  - recordId : int
+  - issueDescription : String
+  - maintenanceDate : LocalDate
+  - cost : double
+  - status : MaintenanceStatus
+  + finish(double)
+}
+
+class Member {
+  - memberId : int
+  - joinDate : LocalDate
+  - emergencyContact : String
+  - fitnessGoal : String
+  - status : MemberStatus
+  + updateMemberDetails(String, String)
+  + deactivate()
+  + activate()
+  + isActive() : boolean
+  + assignTrainer(Trainer)
+  ~ addWorkoutPlan(WorkoutPlan)
+  ~ removeWorkoutPlan(WorkoutPlan)
+  + addNotification(Notification)
+  + getDashboardTabs() : String[]
+  + viewWorkoutPlans() : WorkoutPlan[*]
+}
+
+class MembershipPlan {
+  - planId : int
+  - name : String
+  - durationMonths : int
+  - price : double
+  + setName(String)
+  + setDurationMonths(int)
+  + setPrice(double)
+}
+
+class Notification {
+  - message : String
+  - sentDate : LocalDateTime
+}
+
+class Payment {
+  - paymentId : int
+  - invoiceId : int
+  - memberId : int
+  - amount : double
+  - method : PaymentMethod
+  - paymentDate : LocalDate
+}
+
+abstract class Person {
+  - fullName : String
+  - phone : String
+  - email : String
+  - gender : String
+  - dateOfBirth : LocalDate
+  + updateProfile(String, String, String, String, LocalDate)
+  + {abstract} getDashboardTabs() : String[]
+}
+
+class Room {
+  - roomId : int
+  - roomName : String
+  - capacity : int
+  - floor : int
+  + checkAvailability(Schedule) : boolean
+  + checkAvailability(Schedule, GymClass) : boolean
+  ~ addClass(GymClass)
+  ~ removeClass(GymClass)
+}
+
+class Schedule {
+  - scheduleId : int
+  - dayOfWeek : DayOfWeek
+  - startTime : LocalTime
+  - endTime : LocalTime
+  + overlaps(Schedule) : boolean
+}
+
+abstract class Staff {
+  - staffId : int
+  - hireDate : LocalDate
+  - salary : double
+  - shiftHours : int
+  + setSalary(double)
+  + setShiftHours(int)
+}
+
+class Subscription {
+  - subscriptionId : int
+  - memberId : int
+  - planId : int
+  - startDate : LocalDate
+  - endDate : LocalDate
+  - status : SubscriptionStatus
+  + isActive() : boolean
+  + renew(int)
+  + freeze()
+  + unfreeze()
+  + cancel()
+  + markExpired()
+  + setPlanId(int)
+  + setEndDate(LocalDate)
+  + setStatus(SubscriptionStatus)
+}
+
+class Trainer {
+  - specialization : String
+  - certification : String
+  - experienceYears : int
+  + updateTrainerDetails(String, String, int)
+  + getDashboardTabs() : String[]
+}
+
+class User {
+  - username : String
+  - passwordHash : String
+  - role : Role
+  + changePasswordHash(String)
+}
+
+class WorkoutPlan {
+  - planId : int
+  - title : String
+  - startDate : LocalDate
+  - endDate : LocalDate
+  - notes : String
+  + update(String, LocalDate, LocalDate, String)
+  + addExercise(Exercise)
+  + removeExercise(Exercise)
+  + clearExercises()
+  + detach()
+}
+
+enum BookingStatus {
+  CONFIRMED
+  WAITLISTED
+  CANCELLED
+}
+
+enum ClassStatus {
+  SCHEDULED
+  FULL
+  CANCELLED
+  COMPLETED
+}
+
+enum EquipmentStatus {
+  WORKING
+  UNDER_MAINTENANCE
+  RETIRED
+}
+
+enum InvoiceStatus {
+  UNPAID
+  PARTIALLY_PAID
+  PAID
+}
+
+enum MaintenanceStatus {
+  OPEN
+  DONE
+}
+
+enum MemberStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum PaymentMethod {
+  CASH
+  CARD
+  BANK_TRANSFER
+}
+
+enum Role {
+  ADMIN
+  TRAINER
+  MEMBER
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  FROZEN
+  EXPIRED
+  CANCELLED
+}
+
+Person <|-- Member
+Person <|-- Staff
+Staff <|-- Admin
+Staff <|-- Trainer
+User "1" --> "1" Person : account of
+Trainer "0..1" <-- "0..*" Member : trains
+Trainer "1" <-- "0..*" WorkoutPlan : creates
+Member "1" -- "0..*" WorkoutPlan : is for
+Trainer "1" <-- "0..*" GymClass : leads
+Member "1" *-- "0..*" Notification : receives
+Member "1" -- "0..*" Subscription : has
+Member "1" <-- "0..*" Booking : makes
+Member "1" <-- "0..*" Attendance : has
+WorkoutPlan "1" *-- "1..*" Exercise : contains
+Subscription "0..*" -- "1" MembershipPlan : is based on
+Subscription "1" -- "1..*" Invoice : is billed by
+Invoice "1" *-- "0..*" Payment : is paid by
+Booking "0..*" -- "1" GymClass : is for
+GymClass "1" --> "1..*" Schedule : runs at
+GymClass "0..*" -- "1" Room : takes place in
+Equipment "1" *-- "0..*" MaintenanceRecord : has
+@enduml

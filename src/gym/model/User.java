@@ -4,7 +4,7 @@ import gym.model.enums.Role;
 
 import java.io.Serializable;
 
-/** Login account linked to a Person. Owned by M (core); minimal version. */
+/** Login account linked to a Person. */
 public class User implements Serializable {
     private static final long serialVersionUID = 1L;
     private final String username;

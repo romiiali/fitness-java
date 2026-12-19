@@ -1,6 +1,7 @@
 package gym.service;
 
 import gym.data.DataStore;
+import gym.model.GymClass;
 import gym.model.Member;
 import gym.model.Trainer;
 import gym.model.enums.Role;
@@ -59,6 +60,12 @@ public class TrainerService {
 
     /** Unassigns the trainer's members and removes the login. Existing workout plans stay visible to members. */
     public void remove(Trainer t) {
+        for (GymClass c : store.getGymClasses()) {
+            if (c.getTrainer() == t && c.isActive()) {
+                throw new IllegalStateException(t.getFullName() + " still leads " + c.getTitle()
+                        + ". Cancel the class or give it to another trainer first.");
+            }
+        }
         for (Member m : store.getMembers()) {
             if (m.getTrainer() == t) m.assignTrainer(null); // includes inactive members
         }

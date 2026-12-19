@@ -2,7 +2,7 @@ package gym.model;
 
 import java.time.LocalDate;
 
-/** Base class for gym employees. Owned by M (core); minimal version. */
+/** Base class for gym employees. */
 public abstract class Staff extends Person {
     private static final long serialVersionUID = 1L;
     private final int staffId;

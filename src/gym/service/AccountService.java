@@ -7,7 +7,7 @@ import gym.model.enums.Role;
 import gym.util.PasswordHasher;
 import gym.util.Validator;
 
-/** Creates and removes login accounts. Owned by M (core); minimal version used when R registers people. */
+/** Creates and removes login accounts. */
 public class AccountService {
     private final DataStore store = DataStore.getInstance();
 

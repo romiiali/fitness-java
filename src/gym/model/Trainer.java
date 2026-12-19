@@ -21,6 +21,11 @@ public class Trainer extends Staff {
         this.experienceYears = experienceYears;
     }
 
+    @Override
+    public String[] getDashboardTabs() {
+        return new String[]{"My Members", "Workout Plans", "My Classes"};
+    }
+
     public String getSpecialization() { return specialization; }
     public String getCertification() { return certification; }
     public int getExperienceYears() { return experienceYears; }

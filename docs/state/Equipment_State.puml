@@ -1,0 +1,9 @@
+@startuml
+title Equipment state
+[*] --> Working : add equipment
+Working --> UnderMaintenance : logMaintenance() / add an OPEN record
+UnderMaintenance --> Working : finishMaintenance(cost) / record is DONE
+Working --> Retired : retire()
+UnderMaintenance --> Retired : retire()
+Retired --> [*]
+@enduml
