@@ -1,6 +1,9 @@
 package gym.data;
 
+import gym.model.Attendance;
+import gym.model.GymClass;
 import gym.model.Member;
+import gym.model.Room;
 import gym.model.Trainer;
 import gym.model.User;
 import gym.model.WorkoutPlan;
@@ -15,13 +18,19 @@ import java.util.List;
  */
 public class DataStore implements Serializable {
     private static final long serialVersionUID = 1L;
-    private static final File FILE = new File("data/gym.dat");
+    // -Dgym.data=<file> runs on another file (O's ClassesPreview uses it); normally data/gym.dat
+    private static final File FILE = new File(System.getProperty("gym.data", "data/gym.dat"));
     private static DataStore instance;
 
     private final List<User> users = new ArrayList<>();
     private final List<Member> members = new ArrayList<>();
     private final List<Trainer> trainers = new ArrayList<>();
     private final List<WorkoutPlan> workoutPlans = new ArrayList<>();
+    // O: classes (each class keeps its own bookings), rooms and attendance.
+    // Not final and created on first use, so a gym.dat saved before these lists existed still loads.
+    private List<GymClass> gymClasses;
+    private List<Room> rooms;
+    private List<Attendance> attendances;
     private int lastId = 0;
 
     private DataStore() { }
@@ -56,6 +65,22 @@ public class DataStore implements Serializable {
     }
 
     public synchronized int nextId() { return ++lastId; }
+
+    // O: created on first use (see the fields above)
+    public List<GymClass> getGymClasses() {
+        if (gymClasses == null) gymClasses = new ArrayList<>();
+        return gymClasses;
+    }
+
+    public List<Room> getRooms() {
+        if (rooms == null) rooms = new ArrayList<>();
+        return rooms;
+    }
+
+    public List<Attendance> getAttendances() {
+        if (attendances == null) attendances = new ArrayList<>();
+        return attendances;
+    }
 
     public List<User> getUsers() { return users; }
     public List<Member> getMembers() { return members; }

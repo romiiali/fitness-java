@@ -1,0 +1,17 @@
+@startuml
+title Booking state
+[*] --> Active
+state Active {
+  [*] --> Confirmed : [seat free]
+  [*] --> Waitlisted : [class full]
+  Waitlisted --> Confirmed : seatFreed [first on the waiting list] / confirm()
+  Confirmed : entry / notify member (booking confirmed)
+  Waitlisted : entry / notify member of the place on the list
+}
+Confirmed --> Cancelled : cancel() / first waitlisted booking gets the seat
+Waitlisted --> Cancelled : cancel()
+Active --> Cancelled : classCancelled
+Cancelled : entry / notify member
+Cancelled --> [*]
+note right of Active : created by BookingService.book()
+@enduml

@@ -1,0 +1,116 @@
+@startuml O_Refined_Class_Diagram
+' Refined class diagram - O's part (classes, booking, attendance), taken from the code.
+' Same notation as the Phase 1 diagram (Lecture 4): - private, + public, ~ package,
+' /name = derived attribute, arrows = navigability. Member and Trainer belong to R
+' (shown without members); M merges every part into the final diagram.
+
+title Refined Class Diagram - Classes, Booking, Attendance (O)
+
+hide circle
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam titleFontSize 18
+skinparam nodesep 45
+skinparam ranksep 50
+skinparam ArrowColor #333333
+skinparam class {
+  BackgroundColor #FFFFFF
+  HeaderBackgroundColor #DAE8FC
+  BorderColor #555555
+  FontStyle bold
+}
+
+class Member
+class Trainer
+
+class GymClass {
+  - classId : int
+  - title : String
+  - description : String
+  - maxCapacity : int
+  - status : ClassStatus
+  - /availableSeats : int
+  + update(title : String, description : String, maxCapacity : int)
+  + getConfirmedCount() : int
+  + isFull() : boolean
+  + getWaitlist() : Booking[*]
+  + addBooking(b : Booking)
+  + updateFullStatus()
+  + isActive() : boolean
+  + cancel()
+  + complete()
+  + setRoom(r : Room)
+  + setTrainer(t : Trainer)
+  + getSchedule() : Schedule
+  + setSchedule(s : Schedule)
+  + addSchedule(s : Schedule)
+}
+
+class Schedule {
+  - scheduleId : int
+  - dayOfWeek : DayOfWeek
+  - startTime : LocalTime
+  - endTime : LocalTime
+  + overlaps(other : Schedule) : boolean
+}
+
+class Room {
+  - roomId : int
+  - roomName : String
+  - capacity : int
+  - floor : int
+  + checkAvailability(s : Schedule) : boolean
+  + checkAvailability(s : Schedule, skip : GymClass) : boolean
+  ~ addClass(c : GymClass)
+  ~ removeClass(c : GymClass)
+}
+
+class Booking {
+  - bookingId : int
+  - bookingDate : LocalDateTime
+  - status : BookingStatus
+  + confirm()
+  + cancel()
+  + isActive() : boolean
+}
+
+class Attendance {
+  - attendanceId : int
+  - date : LocalDate
+  - checkInTime : LocalTime
+  - checkOutTime : LocalTime
+  + recordCheckIn()
+  + recordCheckOut()
+  + isOpen() : boolean
+}
+
+enum BookingStatus <<enumeration>> {
+  CONFIRMED
+  WAITLISTED
+  CANCELLED
+}
+
+enum ClassStatus <<enumeration>> {
+  SCHEDULED
+  FULL
+  CANCELLED
+  COMPLETED
+}
+
+' Associations (arrow = the side that holds the reference)
+GymClass "0..*" -up-> "1" Trainer : leads <
+GymClass "1" --> "1..*" Schedule : runs at >
+GymClass "0..*" -- "1" Room : takes place in >
+Booking "0..*" -- "1" GymClass : is for >
+Booking "0..*" -up-> "1" Member : makes <
+Attendance "0..*" -up-> "1" Member : has <
+
+' Layout only
+Schedule -[hidden]right- Room
+BookingStatus -[hidden]right- ClassStatus
+Attendance -[hidden]down- BookingStatus
+
+@enduml
