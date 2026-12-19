@@ -1,6 +1,7 @@
 package gym.data;
 
 import gym.model.Attendance;
+import gym.model.Equipment;
 import gym.model.GymClass;
 import gym.model.Member;
 import gym.model.Room;
@@ -19,7 +20,7 @@ import java.util.List;
 
 /**
  * Holds all system data in memory and saves it to data/gym.dat.
- * Owned by M (core); minimal version with the lists R's features need.
+ * Singleton: the whole program shares one DataStore object (getInstance()).
  */
 public class DataStore implements Serializable {
     private static final long serialVersionUID = 1L;
@@ -31,19 +32,19 @@ public class DataStore implements Serializable {
     private final List<Member> members = new ArrayList<>();
     private final List<Trainer> trainers = new ArrayList<>();
     private final List<WorkoutPlan> workoutPlans = new ArrayList<>();
-    // O: classes (each class keeps its own bookings), rooms and attendance.
-    // Not final and created on first use, so a gym.dat saved before these lists existed still loads.
+    // The lists below are not final and created on first use, so a gym.dat saved before these lists existed still loads.
     private List<GymClass> gymClasses;
     private List<Room> rooms;
     private List<Attendance> attendances;
+    private List<Equipment> equipment;
+    private List<MembershipPlan> membershipPlans;
+    private List<Subscription> subscriptions;
+    private List<Invoice> invoices;
+    private List<Payment> payments;
     private int lastId = 0;
 
     private DataStore() { }
 
-    private final List<MembershipPlan> membershipPlans = new ArrayList<>();
-    private final List<Subscription> subscriptions = new ArrayList<>();
-    private final List<Invoice> invoices = new ArrayList<>();
-    private final List<Payment> payments = new ArrayList<>();
 
 
     public static synchronized DataStore getInstance() {
@@ -77,7 +78,7 @@ public class DataStore implements Serializable {
 
     public synchronized int nextId() { return ++lastId; }
 
-    // O: created on first use (see the fields above)
+    // created on first use (see the fields above)
     public List<GymClass> getGymClasses() {
         if (gymClasses == null) gymClasses = new ArrayList<>();
         return gymClasses;
@@ -93,24 +94,33 @@ public class DataStore implements Serializable {
         return attendances;
     }
 
+    public List<Equipment> getEquipment() {
+        if (equipment == null) equipment = new ArrayList<>();
+        return equipment;
+    }
+
     public List<User> getUsers() { return users; }
     public List<Member> getMembers() { return members; }
     public List<Trainer> getTrainers() { return trainers; }
     public List<WorkoutPlan> getWorkoutPlans() { return workoutPlans; }
 
     public List<MembershipPlan> getMembershipPlans() {
+        if (membershipPlans == null) membershipPlans = new ArrayList<>();
         return membershipPlans;
     }
 
     public List<Subscription> getSubscriptions() {
+        if (subscriptions == null) subscriptions = new ArrayList<>();
         return subscriptions;
     }
 
     public List<Invoice> getInvoices() {
+        if (invoices == null) invoices = new ArrayList<>();
         return invoices;
     }
 
     public List<Payment> getPayments() {
+        if (payments == null) payments = new ArrayList<>();
         return payments;
     }
 

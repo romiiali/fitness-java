@@ -2,6 +2,7 @@ package gym.ui;
 
 import gym.model.GymClass;
 import gym.model.Member;
+import gym.model.MembershipPlan;
 import gym.model.Notification;
 import gym.model.Room;
 import gym.model.Trainer;
@@ -9,6 +10,8 @@ import gym.service.BookingService;
 import gym.service.CheckInService;
 import gym.service.ClassService;
 import gym.service.MemberService;
+import gym.service.PaymentService;
+import gym.service.SubscriptionService;
 import gym.service.TrainerService;
 import gym.ui.admin.CheckInPanel;
 import gym.ui.admin.ClassesPanel;
@@ -57,6 +60,11 @@ public class ClassesPreview {
                 "01233333333", "Flexibility", "nour", "member3");
         Member ahmed = members.register("Ahmed Tarek", "01144444444", "ahmed@mail.com", "Male", "1997-03-30",
                 "01244444444", "Endurance", "ahmed", "member4");
+        SubscriptionService subscriptions = new SubscriptionService(new PaymentService());
+        MembershipPlan plan = subscriptions.createPlan("Monthly", 1, 500);
+        for (Member m : List.of(youssef, sara, nour, ahmed)) {
+            subscriptions.assignSubscription(m, plan); // booking and check-in need a subscription
+        }
         members.deactivate(ahmed); // so Check In shows Deny Entry
 
         List<Room> rooms = classes.getRooms(); // Studio A, Studio B, Spin Room

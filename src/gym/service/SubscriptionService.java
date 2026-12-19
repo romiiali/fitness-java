@@ -4,6 +4,7 @@ import gym.data.DataStore;
 import gym.model.Invoice;
 import gym.model.Member;
 import gym.model.MembershipPlan;
+import gym.model.Notification;
 import gym.model.Subscription;
 import gym.model.enums.SubscriptionStatus;
 
@@ -101,7 +102,7 @@ public class SubscriptionService {
         dataStore.getSubscriptions().add(subscription);
 
         paymentService.createInvoice(member.getMemberId(), subId, plan.getPrice());
-        notificationService.send(member, "Subscription assigned: " + plan.getName() + " until " + endDate);
+        notificationService.send(member, "Subscription assigned: " + plan.getName() + " until " + endDate + ". Payment due: " + plan.getPrice());
 
         dataStore.save();
         return subscription;
@@ -125,7 +126,8 @@ public class SubscriptionService {
 
         Member member = findMemberById(subscription.getMemberId());
         if (member != null) {
-            notificationService.send(member, "Subscription renewed until " + subscription.getEndDate());
+            notificationService.send(member, "Subscription renewed until " + subscription.getEndDate()
+                    + ". Payment due: " + plan.getPrice());
         }
 
         dataStore.save();
@@ -229,9 +231,11 @@ public class SubscriptionService {
                     } else {
                         message = "Reminder: Your subscription expires in " + daysLeft + " day(s) on " + endDate + ".";
                     }
-                    notificationService.send(member, message);
-                    remindersSent = remindersSent + 1;
-                    changed = true;
+                    if (!alreadySent(member, message)) {
+                        notificationService.send(member, message);
+                        remindersSent = remindersSent + 1;
+                        changed = true;
+                    }
                 }
             }
         }
@@ -240,6 +244,16 @@ public class SubscriptionService {
             dataStore.save();
         }
         return remindersSent;
+    }
+
+    /** So opening the app twice on the same day does not send the same reminder twice. */
+    private boolean alreadySent(Member member, String message) {
+        for (Notification n : member.getNotifications()) {
+            if (n.getMessage().equals(message)) {
+                return true;
+            }
+        }
+        return false;
     }
 
 }
