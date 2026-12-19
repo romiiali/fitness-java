@@ -8,6 +8,11 @@ import gym.model.Trainer;
 import gym.model.User;
 import gym.model.WorkoutPlan;
 
+import gym.model.Invoice;
+import gym.model.MembershipPlan;
+import gym.model.Payment;
+import gym.model.Subscription;
+
 import java.io.*;
 import java.util.ArrayList;
 import java.util.List;
@@ -34,6 +39,12 @@ public class DataStore implements Serializable {
     private int lastId = 0;
 
     private DataStore() { }
+
+    private final List<MembershipPlan> membershipPlans = new ArrayList<>();
+    private final List<Subscription> subscriptions = new ArrayList<>();
+    private final List<Invoice> invoices = new ArrayList<>();
+    private final List<Payment> payments = new ArrayList<>();
+
 
     public static synchronized DataStore getInstance() {
         if (instance == null) instance = load();
@@ -86,4 +97,21 @@ public class DataStore implements Serializable {
     public List<Member> getMembers() { return members; }
     public List<Trainer> getTrainers() { return trainers; }
     public List<WorkoutPlan> getWorkoutPlans() { return workoutPlans; }
+
+    public List<MembershipPlan> getMembershipPlans() {
+        return membershipPlans;
+    }
+
+    public List<Subscription> getSubscriptions() {
+        return subscriptions;
+    }
+
+    public List<Invoice> getInvoices() {
+        return invoices;
+    }
+
+    public List<Payment> getPayments() {
+        return payments;
+    }
+
 }
