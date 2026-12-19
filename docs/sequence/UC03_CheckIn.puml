@@ -1,0 +1,41 @@
+@startuml
+title UC-03 Check In Member
+actor Admin
+participant CheckInPanel
+participant CheckInService
+participant Validator
+participant SubscriptionCheck
+participant DataStore
+
+Admin -> CheckInPanel : enter member ID, click "Check In"
+CheckInPanel -> CheckInService : checkIn(memberId)
+CheckInService -> Validator : positiveInt(memberId, "Member ID")
+CheckInService -> DataStore : getMembers()
+CheckInService -> CheckInService : findMember(id)
+alt not a number / no member with this ID
+  CheckInService --> CheckInPanel : IllegalArgumentException
+  CheckInPanel --> Admin : red banner with the message
+end
+CheckInService -> SubscriptionCheck : whyNotAllowed(member)
+note right : «include» Verify Subscription
+SubscriptionCheck --> CheckInService : reason, or null if allowed
+alt reason != null (expired / frozen / no subscription / inactive)
+  CheckInService --> CheckInPanel : EntryDeniedException(reason)
+  CheckInPanel --> Admin : «extend» Deny Entry: red banner + "Deny Entry" dialog
+end
+CheckInService -> DataStore : getAttendances()
+alt member already checked in today
+  CheckInService --> CheckInPanel : IllegalArgumentException
+  CheckInPanel --> Admin : "... is already checked in."
+end
+CheckInService -> DataStore : nextId()
+DataStore --> CheckInService : attendanceId
+create Attendance
+CheckInService -> Attendance : new Attendance(attendanceId, member)
+CheckInService -> Attendance : recordCheckIn()
+note right : «include» Record Check-In Time (today's date and time)
+CheckInService -> DataStore : getAttendances().add(attendance)
+CheckInService -> DataStore : save()
+CheckInService --> CheckInPanel : attendance
+CheckInPanel --> Admin : green banner "Welcome ...", history table refreshed
+@enduml

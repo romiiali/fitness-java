@@ -1,0 +1,54 @@
+@startuml
+title UC-04 Book Class
+actor Member
+participant ClassBookingPanel
+participant ClassService
+participant BookingService
+participant SubscriptionCheck
+participant GymClass
+participant NotificationService
+participant DataStore
+
+Member -> ClassBookingPanel : open "Book Classes"
+ClassBookingPanel -> ClassService : getBookable()
+note right : «include» View Class Schedule
+ClassService --> ClassBookingPanel : scheduled and full classes, by day and time
+Member -> ClassBookingPanel : select class, click "Book Class"
+ClassBookingPanel -> BookingService : book(member, gymClass)
+BookingService -> GymClass : isActive()
+alt class cancelled or completed
+  BookingService --> ClassBookingPanel : IllegalArgumentException
+  ClassBookingPanel --> Member : error dialog
+end
+BookingService -> SubscriptionCheck : whyNotAllowed(member)
+alt reason != null (no active subscription)
+  BookingService --> ClassBookingPanel : IllegalArgumentException("You cannot book a class: " + reason)
+  ClassBookingPanel --> Member : error dialog
+end
+BookingService -> BookingService : activeBooking(member, gymClass)
+alt member already booked this class
+  BookingService --> ClassBookingPanel : IllegalArgumentException
+  ClassBookingPanel --> Member : "You already booked ..."
+end
+BookingService -> GymClass : isFull()
+note right : «include» Check Class Capacity
+GymClass --> BookingService : confirmed bookings >= maxCapacity
+alt free seat
+  BookingService -> BookingService : status = CONFIRMED
+else class is full
+  BookingService -> BookingService : status = WAITLISTED
+  note right : «extend» Join Waiting List
+end
+BookingService -> DataStore : nextId()
+DataStore --> BookingService : bookingId
+create Booking
+BookingService -> Booking : new Booking(bookingId, member, gymClass, status)
+BookingService -> GymClass : addBooking(booking)
+GymClass -> GymClass : updateFullStatus()
+note right : SCHEDULED -> FULL when the last seat is taken
+BookingService -> NotificationService : send(member, "Booking confirmed ..." / "number N on the waiting list")
+note right : «include» Send Notification
+BookingService -> DataStore : save()
+BookingService --> ClassBookingPanel : booking
+ClassBookingPanel --> Member : tables refreshed, confirmation or waiting-list message
+@enduml

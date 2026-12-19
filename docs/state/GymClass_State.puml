@@ -1,0 +1,20 @@
+@startuml
+title GymClass state
+[*] --> Active
+state Active {
+  [*] --> Scheduled
+  Scheduled --> Full : bookingConfirmed [confirmed bookings = maxCapacity]
+  Full --> Scheduled : seatFreed [waiting list empty]
+  Full --> Full : seatFreed [waiting list not empty] / confirm first waitlisted booking
+  Scheduled : book() / new booking is CONFIRMED
+  Full : book() / new booking is WAITLISTED
+}
+Active : update() / notify booked members if the time or room changed
+Active --> Cancelled : cancel() / cancel all bookings, notify members
+Active --> Completed : complete()
+note bottom of Cancelled : frees its room, takes no bookings
+note bottom of Completed : frees its room, takes no bookings
+Cancelled --> [*]
+Completed --> [*]
+note right of Active : created by ClassService.create() only when the room\nand trainer are free and capacity <= room capacity
+@enduml
