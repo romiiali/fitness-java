@@ -1,0 +1,147 @@
+@startuml
+title Refined Class Diagram - Role A (Membership, Subscription, Invoice & Payment)
+
+enum SubscriptionStatus {
+    ACTIVE
+    FROZEN
+    EXPIRED
+    CANCELLED
+}
+
+enum PaymentMethod {
+    CASH
+    CARD
+    BANK_TRANSFER
+}
+
+enum InvoiceStatus {
+    UNPAID
+    PARTIALLY_PAID
+    PAID
+}
+
+class MembershipPlan {
+    - planId : int
+    - name : String
+    - durationMonths : int
+    - price : double
+    + MembershipPlan(planId, name, durationMonths, price)
+    + getPlanId() : int
+    + getName() : String
+    + setName(name) : void
+    + getDurationMonths() : int
+    + setDurationMonths(months) : void
+    + getPrice() : double
+    + setPrice(price) : void
+    + toString() : String
+}
+
+class Subscription {
+    - subscriptionId : int
+    - memberId : int
+    - planId : int
+    - startDate : LocalDate
+    - endDate : LocalDate
+    - status : SubscriptionStatus
+    + Subscription(subscriptionId, memberId, planId, startDate, endDate)
+    + isActive() : boolean
+    + renew(months) : void
+    + freeze() : void
+    + unfreeze() : void
+    + cancel() : void
+    + markExpired() : void
+    + getSubscriptionId() : int
+    + getMemberId() : int
+    + getPlanId() : int
+    + setPlanId(planId) : void
+    + getStartDate() : LocalDate
+    + getEndDate() : LocalDate
+    + setEndDate(endDate) : void
+    + getStatus() : SubscriptionStatus
+    + setStatus(status) : void
+    + toString() : String
+}
+
+class Invoice {
+    - invoiceId : int
+    - memberId : int
+    - subscriptionId : int
+    - totalAmount : double
+    - issueDate : LocalDate
+    - status : InvoiceStatus
+    - payments : List<Payment>
+    + Invoice(invoiceId, memberId, subscriptionId, totalAmount, issueDate)
+    + addPayment(payment) : void
+    + getTotalPaid() : double
+    + getBalance() : double
+    + updateStatus() : void
+    + getInvoiceId() : int
+    + getMemberId() : int
+    + getSubscriptionId() : int
+    + getTotalAmount() : double
+    + getIssueDate() : LocalDate
+    + getStatus() : InvoiceStatus
+    + getPayments() : List<Payment>
+    + toString() : String
+}
+
+class Payment {
+    - paymentId : int
+    - invoiceId : int
+    - memberId : int
+    - amount : double
+    - method : PaymentMethod
+    - paymentDate : LocalDate
+    + Payment(paymentId, invoiceId, memberId, amount, method, paymentDate)
+    + getPaymentId() : int
+    + getInvoiceId() : int
+    + getMemberId() : int
+    + getAmount() : double
+    + getMethod() : PaymentMethod
+    + getPaymentDate() : LocalDate
+}
+
+class SubscriptionService {
+    - dataStore : DataStore
+    - paymentService : PaymentService
+    - notificationService : NotificationService
+    + createPlan(name, durationMonths, price) : MembershipPlan
+    + updatePlan(planId, name, durationMonths, price) : void
+    + getAllPlans() : List<MembershipPlan>
+    + findPlanById(planId) : MembershipPlan
+    + assignSubscription(member, plan) : Subscription
+    + renewSubscription(subscription, plan) : Invoice
+    + freezeSubscription(subscription) : void
+    + unfreezeSubscription(subscription) : void
+    + cancelSubscription(subscription) : void
+    + getSubscriptionsForMember(memberId) : List<Subscription>
+    + getLatestSubscriptionForMember(memberId) : Subscription
+    + getAllMembers() : List<Member>
+    + findMemberById(memberId) : Member
+    + sendExpiryReminders() : int
+}
+
+class PaymentService {
+    - dataStore : DataStore
+    + createInvoice(memberId, subscriptionId, totalAmount) : Invoice
+    + recordPayment(invoice, amount, method) : Payment
+    + findInvoiceById(invoiceId) : Invoice
+    + getInvoicesForMember(memberId) : List<Invoice>
+    + getPaymentsForMember(memberId) : List<Payment>
+    + getOutstandingBalance(memberId) : double
+    + buildReceiptText(invoice) : String
+}
+
+MembershipPlan "1" -- "0..*" Subscription : referenced by planId
+Subscription "1" -- "0..*" Invoice : referenced by subscriptionId
+Invoice "1" *-- "0..*" Payment : contains
+Subscription --> SubscriptionStatus
+Invoice --> InvoiceStatus
+Payment --> PaymentMethod
+SubscriptionService ..> MembershipPlan
+SubscriptionService ..> Subscription
+SubscriptionService ..> PaymentService
+PaymentService ..> Invoice
+PaymentService ..> Payment
+
+@enduml

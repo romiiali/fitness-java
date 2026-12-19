@@ -1,0 +1,15 @@
+@startuml
+title Subscription State Diagram
+
+[*] --> ACTIVE : assignSubscription(member, plan)
+ACTIVE --> ACTIVE : renew(months)
+ACTIVE --> FROZEN : freeze()
+FROZEN --> ACTIVE : unfreeze()
+ACTIVE --> EXPIRED : sendExpiryReminders() [today > endDate]
+EXPIRED --> ACTIVE : renew(months)
+ACTIVE --> CANCELLED : cancel()
+FROZEN --> CANCELLED : cancel()
+EXPIRED --> CANCELLED : cancel()
+CANCELLED --> [*]
+
+@enduml

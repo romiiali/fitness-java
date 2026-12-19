@@ -1,0 +1,49 @@
+@startuml
+title UC-02: Renew Subscription
+
+actor Admin
+participant AdminPaymentsPanel as UI
+participant SubscriptionService as SubSvc
+participant Subscription as Sub
+participant PaymentService as PaySvc
+participant Invoice as Inv
+participant NotificationService as NotifSvc
+participant DataStore as DS
+
+Admin -> UI : Select member & plan, click "Renew"
+UI -> SubSvc : getLatestSubscriptionForMember(memberId)
+SubSvc --> UI : sub (or null)
+
+alt No existing subscription
+    UI --> Admin : Show warning dialog
+else Subscription found
+    UI -> SubSvc : renewSubscription(sub, plan)
+    alt status == CANCELLED or FROZEN
+        SubSvc --> UI : throw IllegalStateException
+        UI --> Admin : Show error dialog
+    else status == ACTIVE or EXPIRED
+        SubSvc -> Sub : setPlanId(plan.getPlanId())
+        SubSvc -> Sub : renew(plan.getDurationMonths())
+        note right of Sub
+            endDate = endDate + months
+            status = ACTIVE
+        end note
+        SubSvc -> PaySvc : createInvoice(memberId, subId, plan.getPrice())
+        PaySvc -> DS : nextId()
+        PaySvc -> Inv : new Invoice(id, memberId, subId, price, today)
+        note right of Inv : status = UNPAID
+        PaySvc -> DS : getInvoices().add(invoice)
+        PaySvc -> DS : save()
+        PaySvc --> SubSvc : invoice
+        SubSvc -> SubSvc : findMemberById(memberId)
+        opt member != null
+            SubSvc -> NotifSvc : send(member, "Subscription renewed until ...")
+        end
+        SubSvc -> DS : save()
+        SubSvc --> UI : invoice
+        UI -> UI : loadSelectedMemberData()
+        UI --> Admin : Show success dialog
+    end
+end
+
+@enduml

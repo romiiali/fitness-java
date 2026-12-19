@@ -1,0 +1,11 @@
+@startuml
+title Invoice State Diagram
+
+[*] --> UNPAID : createInvoice() [totalPaid == 0]
+UNPAID --> PARTIALLY_PAID : addPayment() [0 < totalPaid < totalAmount]
+UNPAID --> PAID : addPayment() [totalPaid >= totalAmount]
+PARTIALLY_PAID --> PARTIALLY_PAID : addPayment() [totalPaid < totalAmount]
+PARTIALLY_PAID --> PAID : addPayment() [totalPaid >= totalAmount]
+PAID --> [*]
+
+@enduml
