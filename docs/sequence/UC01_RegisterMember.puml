@@ -1,0 +1,33 @@
+@startuml
+title UC-01 Register Member
+actor Admin
+participant MembersPanel
+participant MemberService
+participant Validator
+participant AccountService
+participant DataStore
+
+Admin -> MembersPanel : click "Register Member", fill form, OK
+MembersPanel -> MemberService : register(name, phone, email, ..., username, password)
+MemberService -> Validator : required / phone / email / pastDate
+alt invalid data
+  Validator --> MemberService : IllegalArgumentException
+  MemberService --> MembersPanel : exception
+  MembersPanel --> Admin : error dialog, form reopens
+end
+MemberService -> MemberService : checkNoDuplicate(phone, email)
+alt duplicate member
+  MemberService --> MembersPanel : IllegalArgumentException
+  MembersPanel --> Admin : "member already exists"
+end
+MemberService -> AccountService : checkUsernameFree(username)
+MemberService -> DataStore : nextId()
+DataStore --> MemberService : memberId
+MemberService -> MemberService : new Member(memberId, ...)
+MemberService -> DataStore : getMembers().add(member)
+MemberService -> AccountService : createAccount(username, password, MEMBER, member)
+AccountService -> DataStore : getUsers().add(new User(hashed password))
+MemberService -> DataStore : save()
+MemberService --> MembersPanel : member
+MembersPanel --> Admin : table refreshed, "Member registered"
+@enduml

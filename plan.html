@@ -1,0 +1,106 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Gym Management System - Phase 2 Task Distribution</title>
+<style>
+body{font-family:Segoe UI,Arial,sans-serif;font-size:10.5pt;color:#222;margin:28px}
+h1{font-size:20pt;margin:0 0 4px}h2{font-size:14pt;border-bottom:2px solid #2b5797;padding-bottom:3px;margin-top:22px;color:#2b5797}
+h3{font-size:12pt;margin:16px 0 6px}
+table{border-collapse:collapse;width:100%;margin-bottom:8px;page-break-inside:auto}tr{page-break-inside:avoid}
+th,td{border:1px solid #bbb;padding:5px 7px;vertical-align:top;text-align:left}th{background:#e8eef8}
+td:first-child{width:30%;font-weight:600}
+pre{background:#f4f4f4;padding:10px;font-size:9pt;border:1px solid #ddd}
+code{background:#f0f0f0;padding:0 3px}.sub{color:#666}
+</style></head><body>
+<h1>Gym Management System: Phase 2 Task Distribution</h1>
+<div class="sub">Design and Implementation in Java (OOP). Team: R, M, A, O</div>
+
+<h2>1. Tech decisions (agree first)</h2>
+<ul>
+<li><b>Java 17+ only.</b> UI in <b>Java Swing</b>, which is built in, so there are no extra libraries.</li>
+<li><b>No database:</b> data stays in memory and is saved to <code>data/gym.dat</code> with Java serialization (<code>ObjectOutputStream</code>). This also covers the backup requirement.</li>
+<li><b>Passwords</b> are hashed with SHA-256 (<code>java.security.MessageDigest</code>).</li>
+<li><b>UI complexity level (state it in the report):</b> Medium. A desktop Swing app with login, role-based dashboards (Admin / Trainer / Member), forms, tables (<code>JTable</code>) and dialogs.</li>
+<li>Say in the report that the web non-functional requirements from Phase 1 (HTTPS, browsers, 200 concurrent users) are out of scope for a Java desktop build.</li>
+</ul>
+
+<h2>2. Folder structure</h2>
+<pre>GymManagementSystem/
+├── src/gym/
+│   ├── Main.java              ← starts the app, loads data, opens LoginFrame
+│   ├── model/                 ← classes from the class diagram (fields, getters/setters, small logic)
+│   │   ├── enums/             ← Role, SubscriptionStatus, BookingStatus, PaymentMethod
+│   │   └── Person, Staff, Admin, Trainer, Member, User, Subscription, ...
+│   ├── service/               ← business rules: validation, checks, use-case logic
+│   │   └── AuthService, MemberService, SubscriptionService, BookingService, ...
+│   ├── data/                  ← DataStore.java (all lists + save/load to file)
+│   ├── ui/                    ← Swing screens
+│   │   ├── LoginFrame, MainFrame
+│   │   └── admin/  trainer/  member/   ← one panel per feature, per role
+│   └── util/                  ← PasswordHasher, IdGenerator, Validator, DateUtils
+├── data/gym.dat               ← saved data (created at runtime)
+├── docs/
+│   ├── class-diagram/  sequence/  state/
+│   └── mapping.md             ← design → code mapping table
+└── README.md                  ← how to run + test login accounts</pre>
+<p><b>Rules:</b> UI → Service → DataStore (the UI never touches lists directly). Model classes have no Swing code. Each person edits only their own files, which avoids Git merge conflicts. Use GitHub with one branch per person.</p>
+
+<h2>3. Task distribution</h2>
+
+<h3>M: Core, Login, Notifications, Equipment, Integration (lead)</h3>
+<table><tr><th>Task</th><th>How to do it</th></tr>
+<tr><td>Project skeleton and GitHub repo</td><td>Create the folders above, an empty <code>Main</code> and <code>MainFrame</code>, and push on day 1 so everyone can start.</td></tr>
+<tr><td>Person, Staff, Admin, User, Role</td><td><code>Person</code> and <code>Staff</code> are <i>abstract</i> (inheritance). <code>Admin extends Staff</code>. <code>User</code> holds username, passwordHash and role, and references its Person.</td></tr>
+<tr><td>DataStore</td><td>Singleton (<code>getInstance()</code>) holding <code>List&lt;Member&gt;</code>, <code>List&lt;Trainer&gt;</code>, etc. <code>save()</code>/<code>load()</code> write the whole object to file. All models <code>implements Serializable</code>. Seed default accounts on first run.</td></tr>
+<tr><td>AuthService + LoginFrame</td><td><code>login(user, pass)</code> hashes the input and compares it with the stored hash. On success, open <code>MainFrame</code> with the tabs for that role (role-based access). Add a Logout button.</td></tr>
+<tr><td>PasswordHasher, IdGenerator</td><td>SHA-256 → hex string. IdGenerator keeps an incrementing counter for each type.</td></tr>
+<tr><td>Notification + NotificationService</td><td><code>send(member, message)</code> stores a Notification in the member's list. Others call it for booking confirmations, payments due and expiry warnings. Show it in a member "Notifications" panel.</td></tr>
+<tr><td>Equipment + MaintenanceRecord</td><td>Composition: Equipment owns its list of records. Admin panel: add equipment, update condition, log maintenance (JTable + form).</td></tr>
+<tr><td>Diagrams</td><td>Sequence diagram for <b>Login</b>. State diagram for <b>Equipment</b> (Working → Under Maintenance → Working / Retired). <b>Merge everyone's work into the final refined class diagram.</b></td></tr>
+<tr><td>Final integration</td><td>Merge branches, test every role end to end, write the README and the final report.</td></tr>
+</table>
+
+<h3>R: Members, Trainers, Workout Plans</h3>
+<table><tr><th>Task</th><th>How to do it</th></tr>
+<tr><td>Member, Trainer models</td><td>Both extend Person (Trainer extends Staff). Member has <code>status</code> (Active/Inactive) and an assigned trainer.</td></tr>
+<tr><td>MemberService</td><td><code>register()</code> validates the fields and rejects duplicates (same phone or email): data integrity. Also <code>search(name)</code>, <code>update()</code> and <code>deactivate()</code> (sets the status, does not delete). Creates the User account too.</td></tr>
+<tr><td>Admin: Members panel</td><td>JTable of members + search field + Add/Edit/Deactivate buttons opening a form dialog.</td></tr>
+<tr><td>Member: My Profile panel</td><td>Form loaded with the logged-in member's data. Save calls <code>updateProfile()</code>.</td></tr>
+<tr><td>Trainer management</td><td>Admin panel to add/update/remove trainers and assign a trainer to a member (combo boxes).</td></tr>
+<tr><td>WorkoutPlan + Exercise</td><td>Composition: a plan contains its exercises. Trainer panel: pick an assigned member, add exercises (sets, reps, rest), save, then notify the member. Member panel: view plan (read-only table).</td></tr>
+<tr><td>Diagrams</td><td>Sequence diagrams for <b>UC-01 Register Member</b> and <b>UC-05 Create Workout Plan</b>. State diagram for <b>Member</b> (Registered → Active → Inactive).</td></tr>
+</table>
+
+<h3>A: Membership Plans, Subscriptions, Payments</h3>
+<table><tr><th>Task</th><th>How to do it</th></tr>
+<tr><td>MembershipPlan, Subscription, Invoice, Payment, enums</td><td>Follow the class diagram. <code>Subscription.isActive()</code> checks the status and that today ≤ endDate. Methods <code>renew()</code>, <code>freeze()</code>, <code>cancel()</code> change the status.</td></tr>
+<tr><td>Plan management panel</td><td>Admin creates/edits plans (name, months, price) in a table + form.</td></tr>
+<tr><td>SubscriptionService</td><td><code>assign(member, plan)</code>, <code>renew()</code> (new endDate = old endDate + months), <code>freeze()</code>, <code>cancel()</code>. Reject invalid transitions (e.g. renewing a cancelled subscription), and throw an exception that the UI shows in a dialog.</td></tr>
+<tr><td>PaymentService + invoices</td><td>Renewal creates an Invoice. <code>recordPayment(invoice, amount, method)</code> adds a Payment, and the invoice balance = total − sum of payments. "Print receipt" shows a formatted text dialog.</td></tr>
+<tr><td>Payment history / balance</td><td>Admin: pick a member and see a table of payments and the outstanding balance. Member: the same view, showing only their own records.</td></tr>
+<tr><td>Expiry reminders</td><td>On app start, check subscriptions ending within 7 days and call <code>NotificationService</code> (from M).</td></tr>
+<tr><td>Diagrams</td><td>Sequence diagram for <b>UC-02 Renew Subscription</b>. State diagram for <b>Subscription</b> (Active ⇄ Frozen, Active → Expired / Cancelled) and for <b>Invoice</b> (Unpaid → Partially Paid → Paid).</td></tr>
+</table>
+
+<h3>O: Classes, Booking, Attendance</h3>
+<table><tr><th>Task</th><th>How to do it</th></tr>
+<tr><td>GymClass, Schedule, Room, Booking, Attendance</td><td>Follow the class diagram. <code>GymClass.isFull()</code> compares confirmed bookings with maxCapacity. <code>Schedule.overlaps()</code> compares day and times.</td></tr>
+<tr><td>ClassService</td><td>Admin/Trainer create a class (title, trainer, room, time, capacity). Reject it if the room is already used at an overlapping time (<code>Room.checkAvailability</code>).</td></tr>
+<tr><td>BookingService</td><td><code>book(member, class)</code>: the member needs an active subscription. If the class is full, the booking gets status WAITLISTED. <code>cancel()</code> promotes the first waitlisted booking to CONFIRMED. Notify the member each time.</td></tr>
+<tr><td>Class UI panels</td><td>Admin/Trainer: class schedule table + create/edit/cancel. Member: schedule table with Book/Cancel buttons and a "My Bookings" table.</td></tr>
+<tr><td>Check-in (Attendance)</td><td>Admin enters a member ID. If the subscription is valid, record an Attendance with the time. Otherwise show <b>Deny Entry</b> with the reason (expired/frozen). Add a check-out button and an attendance history table.</td></tr>
+<tr><td>Diagrams</td><td>Sequence diagrams for <b>UC-03 Check In</b> and <b>UC-04 Book Class</b>. State diagram for <b>Booking</b> (Waitlisted → Confirmed → Cancelled) and for <b>GymClass</b> (Scheduled → Full → Cancelled/Completed).</td></tr>
+</table>
+
+<h2>4. Shared deliverables (everyone)</h2>
+<table><tr><th>Task</th><th>How to do it</th></tr>
+<tr><td>Refined class diagram</td><td>Each person updates their classes with the real fields and methods from the code. M merges everything into one diagram (draw.io or PlantUML).</td></tr>
+<tr><td>Design → code mapping</td><td>Each person adds rows to <code>docs/mapping.md</code>: <i>Diagram element | Java class/method | File</i>, e.g. "Book Class (UC-04) | BookingService.book() | service/BookingService.java".</td></tr>
+<tr><td>OOP principles section</td><td>Each person writes 2–3 lines with an example from their own code: <b>Encapsulation</b> (private fields + getters), <b>Inheritance</b> (Person → Staff → Trainer), <b>Polymorphism</b> (an overridden <code>getDashboardTabs()</code> per role), <b>Abstraction</b> (abstract Person/Staff), <b>Composition</b> (WorkoutPlan–Exercise, Equipment–MaintenanceRecord).</td></tr>
+<tr><td>Testing</td><td>Run your own use cases from the UI and take screenshots for the report.</td></tr>
+</table>
+
+<h2>5. Suggested timeline</h2>
+<table><tr><th>When</th><th>What</th></tr>
+<tr><td>Days 1–2</td><td>M pushes the skeleton, DataStore and login. The others write their model classes.</td></tr>
+<tr><td>Week 1</td><td>Services + UI panels for each area. Draw the sequence and state diagrams.</td></tr>
+<tr><td>Week 2</td><td>Integration (M), bug fixes, refined class diagram, mapping table, report and screenshots.</td></tr>
+</table>
+</body></html>

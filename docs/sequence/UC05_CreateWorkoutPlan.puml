@@ -1,0 +1,36 @@
+@startuml
+title UC-05 Create Workout Plan
+actor Trainer
+participant WorkoutPlansPanel
+participant TrainerService
+participant WorkoutPlanService
+participant WorkoutPlan
+participant NotificationService
+participant DataStore
+
+Trainer -> WorkoutPlansPanel : click "Create Plan"
+WorkoutPlansPanel -> TrainerService : getAssignedMembers(trainer)
+TrainerService --> WorkoutPlansPanel : members
+Trainer -> WorkoutPlansPanel : select member, enter title/dates
+loop for each exercise
+  Trainer -> WorkoutPlansPanel : "Add Exercise" (name, muscle, sets, reps, rest)
+  WorkoutPlansPanel -> WorkoutPlanService : buildExercise(...)
+  WorkoutPlanService --> WorkoutPlansPanel : Exercise
+end
+Trainer -> WorkoutPlansPanel : OK
+WorkoutPlansPanel -> WorkoutPlanService : create(trainer, member, title, start, end, notes, exercises)
+WorkoutPlanService -> WorkoutPlanService : check member assigned, dates, >= 1 exercise
+alt invalid
+  WorkoutPlanService --> WorkoutPlansPanel : IllegalArgumentException
+  WorkoutPlansPanel --> Trainer : error dialog, form reopens
+end
+WorkoutPlanService -> DataStore : nextId()
+WorkoutPlanService -> WorkoutPlan : new WorkoutPlan(id, trainer, member, ...)
+WorkoutPlan -> WorkoutPlan : member.addWorkoutPlan(this)
+WorkoutPlanService -> WorkoutPlan : addExercise(e) for each
+WorkoutPlanService -> DataStore : getWorkoutPlans().add(plan)
+WorkoutPlanService -> NotificationService : send(member, "New workout plan ...")
+WorkoutPlanService -> DataStore : save()
+WorkoutPlanService --> WorkoutPlansPanel : plan
+WorkoutPlansPanel --> Trainer : plans table refreshed
+@enduml

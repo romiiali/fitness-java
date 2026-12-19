@@ -1,0 +1,9 @@
+@startuml
+title WorkoutPlan state
+[*] --> Draft : trainer opens "Create Plan"
+Draft --> Draft : add / remove exercise
+Draft --> [*] : cancel
+Draft --> Saved : OK [member assigned, valid dates, >= 1 exercise] / notify member
+Saved --> Saved : update() / notify member
+Saved --> [*] : delete()
+@enduml
