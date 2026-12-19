@@ -34,8 +34,6 @@
 - **Composition:** a `WorkoutPlan` owns its `Exercise` objects; deleting the plan deletes them.
 - **Separation of layers:** UI panels call services only; services validate and then use `DataStore`.
 
-
-
 | Diagram element                         | Java class/method                                                                               | File                                          |
 | --------------------------------------- | ----------------------------------------------------------------------------------------------- | --------------------------------------------- |
 | MembershipPlan (Class)                  | `MembershipPlan`                                                                                | `src/gym/model/MembershipPlan.java`           |
