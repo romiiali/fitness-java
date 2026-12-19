@@ -72,7 +72,7 @@ public class DataStore implements Serializable {
     public List<Member> getMembers() { return members; }
     public List<Trainer> getTrainers() { return trainers; }
     public List<WorkoutPlan> getWorkoutPlans() { return workoutPlans; }
-    
+
     public List<MembershipPlan> getMembershipPlans() {
         return membershipPlans;
     }
